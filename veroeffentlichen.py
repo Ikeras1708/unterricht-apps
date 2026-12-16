@@ -34,6 +34,12 @@ APPS = [
         "qr": [("1119-Strandmaus-Spiel-QR.png", ""), ("1119-Strandmaus-Spiel-QR-Lehrkraft.png", "?lehrkraft=1"),
                ("1119-Strandmaus-Spiel-QR-Stern.png", "?stern=1")],
     },
+    {
+        "ordner": "virtuelles-gel",
+        "quelle": VAULT / "20_Lerngruppen" / "Ausbildungsunterricht" / "Q1-Biologie-LK" / "26-12-18-Gelelektrophorese"
+        / "1218-Virtuelles-Gel.html",
+        "qr": [("1218-Virtuelles-Gel-QR.png", "")],
+    },
 ]
 
 
