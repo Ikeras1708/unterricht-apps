@@ -11,11 +11,13 @@
 <title>Virtuelles Gel</title>
 <!--
   Simulation zur Gelelektrophorese für die Oberstufe (Biologie).
-  Eine Datei, keine Nachladung aus dem Netz, keine Cookies, keine Speicherung, kein Ton.
+  Eine Datei, keine Nachladung aus dem Netz, keine Cookies, kein Datenversand, kein Ton.
+  Gespeichert wird nur die Hypothese aus Teil 1, und zwar im Browser-Tab (sessionStorage).
 
   Teile: 1 Versuch (zwei Kammern), 2 Haarfall, 3 Faktor-V-Leiden.
   Direkt öffnen über die Adresse: #versuch, #haarfall, #faktor-v
   Tempo der Zeitraffer über die Adresse: ?tempo=2 (doppelt so schnell; Standard 1)
+  Versuch ohne Hypothese starten, etwa zur Vorführung am Beamer: ?hypothese=aus
 
   Rechenmodell (schematisch):
     Laufstrecke in mm = Beweglichkeit(Länge) * Spannung/100 V * Laufzeit in min
@@ -178,10 +180,23 @@ details{border-top:1px solid #d3ddd6}
 summary{cursor:pointer;padding:11px 2px;font-weight:600;color:var(--wald)}
 details p{margin:0 0 12px 2px}
 dialog details+.taste{margin-top:16px}
-.fuss{display:flex;align-items:center;gap:20px;margin-top:-4px}
+.fuss{display:flex;flex-wrap:wrap;align-items:center;gap:0 14px;margin-top:-4px}
 .fuss .notiz{margin:0}
 .tippknopf{border:0;background:none;padding:8px 10px 8px 0;min-height:44px;font:inherit;font-weight:600;color:var(--wald);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 dialog small{font-size:15px;color:var(--tinte2)}
+
+#hypothese{max-width:780px;margin-top:max(12px,env(safe-area-inset-top))}
+#hypothese.fertig{max-width:1120px;margin-top:auto}
+#hypothese label{display:block;font-size:20px;font-weight:700;margin:10px 0 4px}
+#hypothese textarea{display:block;width:100%;font:inherit;font-size:20px;line-height:1.3;color:inherit;background:#fff;
+  border:2px solid var(--wald);border-radius:10px;padding:8px 12px;resize:none}
+#hypothese .rueckmeldung{min-height:1.4em;margin-top:8px}
+.satz{margin:0;font-size:clamp(25px,3.5vw,56px);line-height:1.2;font-weight:600;overflow-wrap:anywhere}
+.satz span{display:block;font-size:.62em;font-weight:400;color:var(--tinte2)}
+.satz b{display:block;font-weight:600;margin-bottom:.35em}
+.reihe{display:flex;flex-wrap:wrap;gap:10px}
+.reihe .taste{flex:1 1 150px}
+.reihe .taste.haupt{font-size:17px;min-height:48px}
 
 @media (max-width:1000px){.teil{grid-template-columns:316px minmax(0,1fr)}.kopf{gap:12px}.teile button{padding:0 12px}}
 /* Beamer und große Displays: Schrift der Bedienung wächst mit */
@@ -233,6 +248,7 @@ dialog small{font-size:15px;color:var(--tinte2)}
         <p class="auftrag"><b>Untersucht</b>, wie sich DNA-Fragmente im Gel bewegen. Kammer 2 ist für euren Kontrollansatz.</p>
         <div class="zwei" id="v-einstellungen"></div>
         <div class="fuss"><button type="button" class="tippknopf" id="tipps-auf">Tipps</button>
+        <button type="button" class="tippknopf" id="hyp-auf" hidden>Eure Hypothese</button>
         <p class="notiz" id="v-sperre" hidden>Zum Ändern neu beladen.</p></div>
       </div>
       <div class="tasten">
@@ -324,11 +340,32 @@ dialog small{font-size:15px;color:var(--tinte2)}
   <button type="button" class="taste" id="tipps-zu">Schließen</button>
 </dialog>
 
+<dialog id="hypothese" aria-labelledby="hyp-titel">
+  <h2 id="hyp-titel">Eure Hypothese</h2>
+  <form id="hyp-form">
+    <p>In welche Richtung wandern die DNA-Fragmente, und welches kommt am weitesten?</p>
+    <label for="hyp-a">Wir vermuten, dass</label>
+    <textarea id="hyp-a" rows="2" maxlength="240" autocomplete="off"></textarea>
+    <label for="hyp-b">weil</label>
+    <textarea id="hyp-b" rows="2" maxlength="240" autocomplete="off"></textarea>
+    <p class="rueckmeldung" id="hyp-rueck" role="status"></p>
+    <div class="reihe"><button type="submit" class="taste haupt">Hypothese festhalten</button>
+    <button type="button" class="taste" id="hyp-weg">Noch einmal ins Gel schauen</button></div>
+  </form>
+  <div id="hyp-fertig" hidden>
+    <p class="satz"><span>Wir vermuten, dass</span><b id="hyp-za"></b><span>weil</span><b id="hyp-zb"></b></p>
+    <p class="notiz" id="hyp-notiz" role="status"></p>
+    <div class="reihe"><button type="button" class="taste haupt" id="hyp-zu">Zum Versuch</button>
+    <button type="button" class="taste" id="hyp-kopie">Text kopieren</button>
+    <button type="button" class="taste" id="hyp-neu">Ändern</button></div>
+  </div>
+</dialog>
+
 <dialog id="info" aria-labelledby="info-titel">
   <h2 id="info-titel">Wie rechnet die App?</h2>
   <p>Die App misst nichts. Sie berechnet jede Laufstrecke mit einer festen Formel aus Spannung, Laufzeit und Länge des Fragments. Was im Gel passiert, wurde also vorher eingebaut.</p>
   <p>Die Zeit läuft im Raffer: Im Versuch vergehen zehn Minuten in etwa zwei Sekunden. Die Abstände der Banden sind vereinfacht. Im Haarfall ist das Gel feiner, deshalb läuft es länger.</p>
-  <p><small>Haarfall und Familie sind erfunden. Fragmentlängen zu Faktor V nach Natura Oberstufe NRW (Klett), S. 423. Die App speichert nichts und braucht kein Internet. Mit KI-Unterstützung erstellt.</small></p>
+  <p><small>Haarfall und Familie sind erfunden. Fragmentlängen zu Faktor V nach Natura Oberstufe NRW (Klett), S. 423. Eure Hypothese bleibt nur in diesem Browser-Tab und wird nirgendwohin gesendet. Nach dem Laden braucht die App kein Internet. Mit KI-Unterstützung erstellt.</small></p>
   <button type="button" class="taste" id="info-zu">Schließen</button>
 </dialog>
 
@@ -515,6 +552,48 @@ function lichtschalter(knopf,buehne,danach){
   return {setze:setze,an:function(){return buehne.classList.contains('licht')}};
 }
 
+/* ---------- Hypothese zu Teil 1 ----------
+   Der Wortlaut der Lernenden bleibt unverändert. Vor dem ersten Lauf lässt er sich ändern, danach steht er fest. */
+var hypothese=(function(){
+  var d=$('hypothese'),a=$('hyp-a'),b=$('hyp-b'),SPEICHER='virtuelles-gel-hypothese',danach=function(){};
+  var h={a:'',b:'',fest:false}, aus=new URLSearchParams(location.search).get('hypothese')==='aus';
+  try{var alt=JSON.parse(sessionStorage.getItem(SPEICHER));if(alt&&alt.a&&alt.b)h={a:String(alt.a),b:String(alt.b),fest:!!alt.fest}}catch(e){}
+  function merken(){try{sessionStorage.setItem(SPEICHER,JSON.stringify(h))}catch(e){}}
+  function da(){return !!(h.a&&h.b)}
+  function zeigen(schreiben){
+    $('hyp-form').hidden=!schreiben;$('hyp-fertig').hidden=schreiben;d.classList.toggle('fertig',!schreiben);
+    $('hyp-rueck').textContent='';$('hyp-za').textContent=h.a;$('hyp-zb').textContent=h.b;
+    $('hyp-neu').hidden=h.fest;$('hyp-kopie').textContent='Text kopieren';
+    $('hyp-notiz').textContent=h.fest?'Seit dem ersten Lauf steht sie fest. Vergleicht sie mit euren Messwerten.':'Bis zum ersten Lauf könnt ihr sie noch ändern.';
+  }
+  function auf(){zeigen(!da());if(d.showModal)d.showModal();else d.setAttribute('open','')}
+  function zu(){if(d.close)d.close();else d.removeAttribute('open')}
+  function satz(){return 'Wir vermuten, dass '+h.a.replace(/[\s,.;]+$/,'')+', weil '+h.b}
+  function kopieren(){
+    var k=$('hyp-kopie');
+    function ok(){k.textContent='Kopiert'}
+    function alt(){
+      var t=document.createElement('textarea'),gut=false;t.value=satz();t.readOnly=true;t.style.cssText='position:fixed;top:0;left:0;opacity:0';
+      d.appendChild(t);t.focus({preventScroll:true});t.setSelectionRange(0,t.value.length);
+      try{gut=document.execCommand('copy')}catch(e){}
+      d.removeChild(t);k.focus({preventScroll:true});
+      if(gut)ok();else $('hyp-notiz').textContent='Kopieren geht hier nicht. Haltet den Finger auf den Text und wählt „Kopieren“.';
+    }
+    if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(satz()).then(ok,alt);else alt();
+  }
+  $('hyp-form').addEventListener('submit',function(ev){
+    ev.preventDefault();
+    var x=a.value.trim(),y=b.value.trim();
+    if(!x||!y){$('hyp-rueck').textContent=x?'Begründet eure Vermutung noch.':'Schreibt zuerst eure Vermutung auf.';(x?b:a).focus();return}
+    h={a:x,b:y,fest:false};merken();danach();zeigen(false);d.scrollTop=0;$('hyp-zu').focus({preventScroll:true});
+  });
+  $('hyp-neu').addEventListener('click',function(){a.value=h.a;b.value=h.b;zeigen(true);a.focus()});
+  $('hyp-kopie').addEventListener('click',kopieren);
+  $('hyp-weg').addEventListener('click',zu);$('hyp-zu').addEventListener('click',zu);$('hyp-auf').addEventListener('click',auf);
+  return {auf:auf,da:da,fehlt:function(){return !aus&&!da()},festhalten:function(){if(da()&&!h.fest){h.fest=true;merken()}},
+    beiAenderung:function(f){danach=f},satz:satz};
+})();
+
 /* ---------- Teil 1: Versuch ---------- */
 var versuch=(function(){
   var SPUREN=[['50 bp',[50]],['100 bp',[100]],['200 bp',[200]],['Gemisch',[50,100,200]]], MAX=60, kammern=[], bedienung=[], min=0;
@@ -542,7 +621,7 @@ var versuch=(function(){
   function melden(){
     var t;
     if(raffer.an())t='Das Gel läuft im Zeitraffer.';
-    else if(min===0)t='Stellt beide Kammern ein. In jeder Tasche liegt schon DNA.';
+    else if(min===0)t='Stellt beide Kammern ein. In jeder Tasche liegt schon DNA.'+(hypothese.fehlt()?' Vor dem ersten Lauf schreibt ihr eure Hypothese auf.':'');
     else if(!licht.an())t='DNA ist farblos. Das Gel enthält einen Farbstoff, der an DNA bindet und unter UV-Licht leuchtet.';
     else{
       var weg=[];
@@ -558,14 +637,20 @@ var versuch=(function(){
     $('v-neu').disabled=false;melden();
   }
   $('v-lauf').addEventListener('click',function(){
-    sperren(true);$('v-lauf').disabled=true;$('v-neu').disabled=true;
+    if(hypothese.fehlt()){hypothese.auf();return}
+    hypothese.festhalten();sperren(true);$('v-lauf').disabled=true;$('v-neu').disabled=true;
     kammern.forEach(function(k){k.strom(true)});raffer.start(10,4.5);melden();gelZeigen($('v-buehne'));
   });
   $('v-neu').addEventListener('click',function(){
     min=0;beladen();sperren(false);kammern.forEach(function(k){k.messen(0)});
-    $('v-lauf').disabled=false;$('v-lauf').textContent='10 Minuten laufen lassen';melden();
+    $('v-lauf').disabled=false;startknopf();melden();
   });
-  beladen();melden();
+  function startknopf(){
+    $('hyp-auf').hidden=!hypothese.da();
+    if(min===0)$('v-lauf').textContent=hypothese.fehlt()?'Hypothese aufschreiben':'10 Minuten laufen lassen';
+  }
+  hypothese.beiAenderung(function(){startknopf();melden()});
+  beladen();startknopf();melden();
   return {verlassen:function(){if(raffer.an()){var r=raffer.rest();raffer.halt();min+=r;kammern.forEach(function(k){k.laufen(r)});fertig()}},kammern:kammern};
 })();
 
@@ -699,7 +784,7 @@ oeffnen(location.hash.slice(1));
 });
 
 /* Für die Prüfung im Browser */
-window.GEL={versuch:versuch,haarfall:haarfall,faktor:faktor,GROB:GEL_GROB,FEIN:GEL_FEIN};
+window.GEL={hypothese:hypothese,versuch:versuch,haarfall:haarfall,faktor:faktor,GROB:GEL_GROB,FEIN:GEL_FEIN};
 })();
 </script>
 <noscript><p style="padding:24px">Die Simulation braucht JavaScript.</p></noscript>

@@ -7,8 +7,8 @@ Kleine, offline lauffähige HTML-Apps für den Unterricht, ausgeliefert über Gi
   allein), dazu `start`, `wanderung`, `naechte`, `fang`, `zeit`, `tarnung`, `fangfaktor`.
 - `virtuelles-gel/`: „Virtuelles Gel“, Simulation der Gelelektrophorese mit Versuch, Haarfall und Faktor-V-Leiden
   (Biologie, Oberstufe). Direkt zu öffnen mit `#versuch`, `#haarfall`, `#faktor-v`; `?tempo=2` beschleunigt den Raffer.
-  Speichert nichts.
+  Vor dem ersten Lauf schreiben die Lernenden ihre Hypothese auf (`?hypothese=aus` schaltet das ab).
 
 Die Dateien hier sind Kopien. Die Quelle liegt im Obsidian-Vault des Referendars im Stundenordner; geändert wird
-dort, danach `python -I -B veroeffentlichen.py`. Die Apps speichern nur Spielzahlen im Browser-Tab
+dort, danach `python -I -B veroeffentlichen.py`. Die Apps speichern nur Spielzahlen und die Hypothese im Browser-Tab
 (sessionStorage), keine Cookies, kein Datenversand. Erstellt mit KI-Unterstützung (Claude).
